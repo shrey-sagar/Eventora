@@ -80,3 +80,31 @@ class AddSeats(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     seats: int = Field(gt=0, strict=True)
+
+
+class BookTickets(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tickets: int = Field(
+        ge=1, le=2147483647, strict=True
+    )
+
+
+class BookingResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+    event_id: int
+    event_name: str
+    tickets: int
+    total_price: Decimal
+    booked_at: datetime
+    status: str
+
+    @field_validator("booked_at", mode="before")
+    @classmethod
+    def restore_booking_timezone(cls, value):
+        if isinstance(value, datetime) and value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value

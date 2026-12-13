@@ -3,12 +3,12 @@ from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import AwareDatetime
-from sqlalchemy import update
+from sqlalchemy import update, delete, select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from app.database import get_db
-from app.models import Event, User
+from app.models import Event, User, Booking
 from app.auth import get_current_user, require_admin
 
 from app.schemas import (
@@ -163,9 +163,25 @@ def delete_event(
     db: Session = Depends(get_db),
     admin: User = Depends(require_admin)
 ):
-    event = find_event(event_id, db)
+    result = db.execute(
+        delete(Event).where(
+            Event.id == event_id,
+            ~select(Booking.id).where(
+                Booking.event_id == event_id
+            ).exists()
+        )
+    )
 
-    db.delete(event)
+    if result.rowcount == 0:
+        db.rollback()
+
+        if db.get(Event, event_id) is None:
+            raise HTTPException(404, "Event not found")
+
+        raise HTTPException(
+            409, "Cannot delete an event with booking history"
+        )
+
     db.commit()
 
     return Response(status_code=204)
@@ -193,3 +209,4 @@ def add_seats(
     db.commit()
 
     return find_event(event_id, db)
+

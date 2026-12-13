@@ -26,3 +26,16 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+import sqlite3
+from sqlalchemy import event as sqlalchemy_event
+from sqlalchemy.engine import Engine
+
+
+@sqlalchemy_event.listens_for(Engine, "connect")
+def enable_sqlite_foreign_keys(connection, record):
+    if isinstance(connection, sqlite3.Connection):
+        cursor = connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
