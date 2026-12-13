@@ -1,0 +1,277 @@
+﻿@import "tailwindcss";
+
+:root {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #f8fafc;
+    background: #080c18;
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 6%;
+    background: #101625;
+    border-bottom: 1px solid #263249;
+}
+
+.brand {
+    color: #c4b5fd;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -1px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+main {
+    max-width: 1280px;
+    margin: auto;
+    padding: 30px 24px;
+    min-height: 82vh;
+}
+
+h1 {
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -2px;
+    margin: 15px 0;
+}
+
+h2 {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+h3 {
+    font-size: 21px;
+    font-weight: 700;
+}
+
+button {
+    cursor: pointer;
+    padding: 11px 18px;
+    border-radius: 9px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+button:not(:disabled):hover {
+    filter: brightness(1.2);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+input, select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    background: #080e1c;
+    color: #f8fafc;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: #a78bfa;
+    box-shadow: 0 0 0 3px #7c3aed25;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #cbd5e1;
+    font-size: 14px;
+}
+
+.panel {
+    padding: 24px;
+    border-radius: 16px;
+    background: #111827;
+    border: 1px solid #263249;
+}
+
+.primary {
+    background: #7c3aed;
+    color: white;
+}
+
+.secondary {
+    background: #243047;
+    color: #e2e8f0;
+}
+
+.danger {
+    background: #451a24;
+    color: #fca5a5;
+}
+
+.muted {
+    color: #94a3b8;
+}
+
+.eyebrow {
+    color: #c4b5fd;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.auth-layout {
+    min-height: 70vh;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    gap: 70px;
+}
+
+.auth-layout h1 {
+    font-size: clamp(48px, 7vw, 90px);
+    background: linear-gradient(135deg, white, #a78bfa);
+    color: transparent;
+    background-clip: text;
+}
+
+.auth-layout p {
+    font-size: 18px;
+    line-height: 1.8;
+}
+
+.hero {
+    padding: 48px 36px;
+    background: radial-gradient(circle at top right,
+        #56369b, transparent 55%),
+        linear-gradient(135deg, #191331, #111b35);
+    border: 1px solid #413269;
+    border-radius: 20px;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.event-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.event-card {
+    background: #111827;
+    border: 1px solid #263249;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: 0.2s;
+}
+
+.event-card:hover {
+    transform: translateY(-4px);
+    border-color: #a78bfa;
+}
+
+.event-art {
+    min-height: 170px;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at top left,
+        #7543ce, transparent 70%),
+        linear-gradient(135deg, #2f1959, #13404e);
+}
+
+.event-art span {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.notice, .error {
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.notice {
+    color: #a7f3d0;
+    background: #123b30;
+}
+
+.error {
+    color: #fecaca;
+    background: #451a24;
+}
+
+.status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 7px 15px;
+    text-transform: capitalize;
+    font-weight: 600;
+}
+
+.confirmed {
+    background: #123b30;
+    color: #6ee7b7;
+}
+
+.cancelled {
+    background: #451a24;
+    color: #fca5a5;
+}
+
+footer {
+    border-top: 1px solid #263249;
+    padding: 25px;
+    text-align: center;
+    color: #94a3b8;
+}
+
+@media (max-width: 900px) {
+    .auth-layout {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .event-grid, .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 550px) {
+    .event-grid, .filters {
+        grid-template-columns: 1fr;
+    }
+
+    main {
+        padding: 18px;
+    }
+
+    .hero {
+        padding: 25px;
+    }
+}
