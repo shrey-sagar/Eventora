@@ -20,4 +20,4 @@ COPY --from=frontend /build/dist /srv/frontend/dist
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
+CMD ["sh", "-c", "python -m app.seed_demo && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
