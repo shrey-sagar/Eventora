@@ -1,6 +1,35 @@
+// eventora-brand-logo-v1
+import eventoraLogo from "./assets/eventora-brand.png";
 ﻿import React, { useState, useEffect } from "react";
 import { api } from "./api.js";
 import { canBook, canCancel, money, formatDate, localDateTime } from "./rules.js";
+
+// eventora-premium-ui
+function TicketPurchase({ event, now, busy, onBook }) {
+    const [quantity, setQuantity] = useState("1");
+    const count = Number(quantity);
+    const available = canBook(event, now);
+    const valid = Number.isInteger(count) && count > 0 && count <= event.seats_available;
+    return (
+        <form className="ticket-purchase" onSubmit={onBook}>
+            <div className="purchase-line">
+                <label>Tickets
+                    <input name="tickets" type="number" min="1" step="1"
+                        max={Math.max(1, event.seats_available)} value={quantity}
+                        onChange={e => setQuantity(e.target.value)} required
+                        disabled={busy || !available}/>
+                </label>
+                <div className="purchase-total" aria-live="polite">
+                    <span>Total</span>
+                    <strong>{available && valid ? money(count * Number(event.ticket_price)) : "—"}</strong>
+                </div>
+            </div>
+            <button className="primary book-cta" disabled={busy || !available || !valid}>
+                {available ? "Book tickets →" : "Unavailable"}
+            </button>
+        </form>
+    );
+}
 
 export default function App() {
     const [session, setSession] = useState(null);
@@ -206,23 +235,20 @@ export default function App() {
     return (
         <>
             <header className="navbar">
-                <div className="brand">EVENTORA.</div>
+                <div className="brand eventora-brand"><img className="eventora-logo" src={eventoraLogo} alt="Eventora" width="390" height="110" decoding="async" /></div>
 
                 {session && (
                     <nav>
-                        <button disabled={busy}
-                            onClick={() => navigate("events")}>
+                        <button className={page === "events" ? "nav-active" : ""} aria-current={page === "events" ? "page" : undefined} disabled={busy} onClick={() => navigate("events")}>
                             Explore
                         </button>
 
-                        <button disabled={busy}
-                            onClick={() => navigate("bookings")}>
+                        <button className={page === "bookings" ? "nav-active" : ""} aria-current={page === "bookings" ? "page" : undefined} disabled={busy} onClick={() => navigate("bookings")}>
                             My Bookings
                         </button>
 
                         {session.user.role === "admin" && (
-                            <button disabled={busy}
-                                onClick={() => navigate("admin")}>
+                            <button className={page === "admin" ? "nav-active" : ""} aria-current={page === "admin" ? "page" : undefined} disabled={busy} onClick={() => navigate("admin")}>
                                 Admin Dashboard
                             </button>
                         )}
@@ -255,8 +281,7 @@ export default function App() {
                             </p>
                         </div>
 
-                        <form className="panel space-y-4"
-                            onSubmit={authenticate}>
+                        <form className="panel auth-panel space-y-4" onSubmit={authenticate}>
 
                             <h2>{register ? "Create account" :
                                 "Welcome back"}</h2>
@@ -294,15 +319,21 @@ export default function App() {
                         {page === "events" && (
                             <section className="space-y-6">
                                 <div className="hero">
-                                    <span className="eyebrow">
-                                        EVENTORA EXPERIENCES
-                                    </span>
-                                    <h1>Discover. Book. Experience.</h1>
-                                    <p>Welcome, {session.user.name}.</p>
-                                </div>
+    <div className="hero-copy">
+        <span className="eyebrow">THE GOOD TIMES START HERE</span>
+        <h1>Go out.<br/>Make memories<span className="hero-dot">.</span></h1>
+        <p>Concerts, sports, workshops and more. Find your next experience, {session.user.name}.</p>
+        <a className="hero-link" href="#discover-events">Explore events ↓</a>
+    </div>
+    <div className="hero-ticket" aria-hidden="true">
+        <div className="ticket-top">EVENTORA <span>✦</span></div>
+        <div className="ticket-title">Your next<br/>great story.</div>
+        <div className="ticket-bottom"><span>ADMIT ONE<br/>LIVE EXPERIENCES</span><span className="barcode"/></div>
+    </div>
+</div>
 
-                                <form className="panel filters"
-                                    onSubmit={search}>
+                                <form id="discover-events" className="panel filters" onSubmit={search}>
+    <div className="filter-heading"><div><span className="eyebrow">FIND YOUR NEXT EXPERIENCE</span><h2>Discover events</h2></div><span className="filter-hint">Filter by your interests</span></div>
 
                                     <label>Event name
                                         <input name="name" placeholder="Search"/>
@@ -353,7 +384,7 @@ export default function App() {
                                     </div>
                                 </form>
 
-                                <h2>Upcoming events ({events.length})</h2>
+                                <div className="section-heading"><div><span className="eyebrow">WHAT'S ON</span><h2>Upcoming events</h2></div><span className="result-count">{events.length} {events.length === 1 ? "event" : "events"}</span></div>
 
                                 {!events.length && (
                                     <div className="panel muted">
@@ -364,33 +395,21 @@ export default function App() {
                                 <div className="event-grid">
                                     {events.map(event => (
                                         <article className="event-card" key={event.id}>
-                                            <div className="event-art">
-                                                <span>{event.category}</span>
-                                            </div>
+                                            <div className="event-art" data-category={event.category.toLowerCase()}>
+    <span className="poster-tag">LIVE EVENTS</span>
+    <div className="poster-shape" aria-hidden="true"/>
+    <span className="poster-category">{event.category}</span>
+    <span className="poster-code">{event.event_code}</span>
+</div>
 
-                                            <div className="p-5 space-y-3">
-                                                <h3>{event.name}</h3>
-                                                <p className="muted">{event.venue}</p>
-                                                <p>{formatDate(event.date_time)}</p>
-                                                <h2>{money(event.ticket_price)}</h2>
-                                                <p className="muted">
-                                                    {event.seats_available} seats available
-                                                </p>
+                                            <div className="event-body">
+    <div className="event-meta"><span className="category-label">{event.category}</span><span className={event.seats_available > 0 ? "availability" : "availability sold-out"}>{event.seats_available > 0 ? event.seats_available + " seats left" : "Sold out"}</span></div>
+    <h3>{event.name}</h3>
+    <p className="event-detail"><span aria-hidden="true">◷</span>{formatDate(event.date_time)}</p>
+    <p className="event-detail"><span aria-hidden="true">⌖</span>{event.venue}</p>
+    <div className="event-price"><span>Per ticket</span><strong>{money(event.ticket_price)}</strong></div>
 
-                                                <form className="flex gap-2"
-                                                    onSubmit={e => book(e, event.id)}>
-                                                    <input name="tickets" type="number"
-                                                        min="1" defaultValue="1"
-                                                        max={Math.max(1, event.seats_available)}
-                                                        required
-                                                        disabled={busy || !canBook(event, now)}/>
-
-                                                    <button className="primary"
-                                                        disabled={busy || !canBook(event, now)}>
-                                                        {canBook(event, now) ?
-                                                            "Book tickets" : "Unavailable"}
-                                                    </button>
-                                                </form>
+                                                <TicketPurchase event={event} now={now} busy={busy} onBook={e => book(e, event.id)}/>
                                             </div>
                                         </article>
                                     ))}
@@ -407,7 +426,7 @@ export default function App() {
                                 )}
 
                                 {bookings.map(b => (
-                                    <article className="panel space-y-3" key={b.id}>
+                                    <article className="panel booking-card space-y-3" key={b.id}>
                                         <span className="eyebrow">BOOKING #{b.id}</span>
                                         <h3>{b.event_name}</h3>
                                         <p>Tickets: {b.tickets}</p>
@@ -533,7 +552,7 @@ export default function App() {
                 )}
             </main>
 
-            <footer>Eventora | Discover. Book. Experience.</footer>
+            <footer><div className="footer-brand eventora-footer-brand"><img src={eventoraLogo} alt="Eventora" width="390" height="110" loading="lazy" decoding="async" /></div><div>Discover. Book. Experience.</div><div className="footer-note">Demo event booking platform · No payment is collected</div></footer>
         </>
     );
 }
